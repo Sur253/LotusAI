@@ -68,7 +68,7 @@ jobs:
         run: |
           pip install sherpa-onnx sentencepiece pypinyin
           MODEL_DIR="lotus-project/PersonalVideoAI/app/src/main/assets/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
-          echo "HEY LOTUS" > keywords_raw.txt
+          echo "LOTUS" > keywords_raw.txt
           sherpa-onnx-cli text2token \
             --tokens "$MODEL_DIR/tokens.txt" \
             --tokens-type bpe \
