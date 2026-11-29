@@ -107,7 +107,7 @@ class VoiceService : Service() {
                 modelConfig = modelConfig,
                 keywordsFile = "$modelDir/keywords.txt",
                 keywordsScore = 2.0f,
-                keywordsThreshold = 0.25f
+                keywordsThreshold = 0.15f
             )
 
             val kws = KeywordSpotter(
