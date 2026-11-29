@@ -236,14 +236,24 @@ class VoiceService : Service() {
     wakeLock.acquire(5000)
 }
     private fun showDetectedNotification() {
-            wakeUpScreen() 
-        val manager =
-            getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+    wakeUpScreen()
 
-        manager.notify(
-            NOTIFICATION_ID,
-            buildNotification("Hey Lotus detected! Tap to open Lotus AI.")
+    if (ttsReady) {
+        tts?.speak(
+            "I am here",
+            TextToSpeech.QUEUE_FLUSH,
+            null,
+            "lotus_wake_reply"
         )
+    }
+
+    val manager =
+        getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+    manager.notify(
+        NOTIFICATION_ID,
+        buildNotification("Lotus detected! I am here.")
+    )
     }
 
     private fun buildNotification(message: String): Notification {
