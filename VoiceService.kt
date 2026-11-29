@@ -15,7 +15,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
-
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.KeywordSpotter
 import com.k2fsa.sherpa.onnx.KeywordSpotterConfig
@@ -40,12 +41,20 @@ class VoiceService : Service() {
     private var audioRecord: AudioRecord? = null
     private var recordingThread: Thread? = null
     private var spotter: KeywordSpotter? = null
-
+    private var tts: TextToSpeech? = null
+    @Volatile private var ttsReady = false
     override fun onCreate() {
-        super.onCreate()
-        createNotificationChannel()
-    }
+    super.onCreate()
+    createNotificationChannel()
 
+    tts = TextToSpeech(this) { status ->
+        if (status == TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(Locale.US)
+            ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                       result != TextToSpeech.LANG_NOT_SUPPORTED
+        }
+    }
+    }
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
