@@ -283,7 +283,8 @@ jobs:
           echo "===== APK DETAILS ====="
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
           "$AAPT" dump badging "$APK" | head -20
-
+          echo "===== ACCESSIBILITY CHECK ====="
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -i -E 'LotusAccessibilityService|VoiceService|accessibility' || true
           echo "===== 16KB ALIGNMENT CHECK ====="
           ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
           "$ZIPALIGN" -c -P 16 -v 4 "$APK"
