@@ -52,7 +52,7 @@ class WhisperOfflineRecognizer(modelDirectory: File) {
         val stream = recognizer.createStream()
 
         return try {
-            stream.acceptWaveform(16000, samples)
+            stream.acceptWaveform(samples, 16000)
             recognizer.decode(stream)
             recognizer.getResult(stream).text.trim()
         } finally {
