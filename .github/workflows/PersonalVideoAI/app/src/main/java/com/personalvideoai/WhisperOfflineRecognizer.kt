@@ -41,7 +41,7 @@ class WhisperOfflineRecognizer(modelDirectory: File) {
             decodingMethod = "greedy_search"
         )
 
-        recognizer = OfflineRecognizer(config)
+        recognizer = OfflineRecognizer(config = config)
     }
 
     fun transcribe(samples: FloatArray): String {
