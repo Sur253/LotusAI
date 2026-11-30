@@ -24,7 +24,7 @@
     android:label="Lotus AI"
     android:icon="@drawable/lotus_icon"
     android:roundIcon="@drawable/lotus_icon"
-    android:allowBackup="true">
+    android:allowBackup="false">
         
     <activity
         android:name=".MainActivity"
