@@ -15,6 +15,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
+import android.speech.SpeechRecognizer
+import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import com.k2fsa.sherpa.onnx.FeatureConfig
@@ -255,7 +257,9 @@ class VoiceService : Service() {
         buildNotification("Lotus detected! I am here.")
     )
     }
-
+    private fun isSpeechRecognitionAvailable(): Boolean {
+        return SpeechRecognizer.isRecognitionAvailable(this)
+}
     private fun buildNotification(message: String): Notification {
         val openApp = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
