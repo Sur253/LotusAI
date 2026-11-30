@@ -17,6 +17,10 @@ import android.os.PowerManager
 import android.util.Log
 import android.speech.SpeechRecognizer
 import android.speech.RecognizerIntent
+import android.speech.RecognitionListener
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import com.k2fsa.sherpa.onnx.FeatureConfig
@@ -161,70 +165,75 @@ class VoiceService : Service() {
         }
     }
 
-    private fun listenForWakeWord(
-        kws: KeywordSpotter,
-        recorder: AudioRecord
-    ) {
-        val stream = kws.createStream()
-        val buffer = ShortArray(1600)
+ private fun listenForWakeWord(
+    kws: KeywordSpotter,
+    recorder: AudioRecord
+) {
+    val stream = kws.createStream()
+    val buffer = ShortArray(1600)
+    var wakeDetected = false
 
-        try {
-            while (isRecording) {
+    try {
+        while (isRecording) {
+            val count = recorder.read(buffer, 0, buffer.size)
 
-                val count = recorder.read(
-                    buffer,
-                    0,
-                    buffer.size
+            if (count > 0) {
+                val samples = FloatArray(count) {
+                    buffer[it] / 32768.0f
+                }
+
+                stream.acceptWaveform(
+                    samples,
+                    sampleRate = sampleRate
                 )
 
-                if (count > 0) {
+                while (kws.isReady(stream)) {
+                    kws.decode(stream)
 
-                    val samples = FloatArray(count) {
-                        buffer[it] / 32768.0f
-                    }
+                    val result = kws.getResult(stream)
+                    val keyword = result.keyword
 
-                    stream.acceptWaveform(
-                        samples,
-                        sampleRate = sampleRate
-                    )
+                    if (keyword.isNotBlank()) {
+                        Log.i(TAG, "Detected: $keyword")
 
-                    while (kws.isReady(stream)) {
-                        kws.decode(stream)
+                        wakeDetected = true
+                        isRecording = false
 
-                        val result = kws.getResult(stream)
-                        val keyword = result.keyword
-
-                        if (keyword.isNotBlank()) {
-                            Log.i(TAG, "Detected: $keyword")
-
-                            kws.reset(stream)
-
-                            showDetectedNotification()
-                        }
+                        showDetectedNotification()
+                        break
                     }
                 }
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Wake word listening error", e)
-        } finally {
-            try {
-                stream.release()
-            } catch (_: Exception) {}
-
-            try {
-                recorder.stop()
-            } catch (_: Exception) {}
-
-            recorder.release()
-
-            if (audioRecord === recorder) {
-                audioRecord = null
-            }
-
-            kws.release()
-            spotter = null
         }
+    } catch (e: Exception) {
+        Log.e(TAG, "Wake word listening error", e)
+    } finally {
+        try {
+            stream.release()
+        } catch (_: Exception) {}
+
+        try {
+            recorder.stop()
+        } catch (_: Exception) {}
+
+        recorder.release()
+
+        if (audioRecord === recorder) {
+            audioRecord = null
+        }
+
+        kws.release()
+        spotter = null
     }
+
+    if (wakeDetected) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            startVoiceCommandListening()
+        }, 1800)
+    }
+}
+
+    
   private fun wakeUpScreen() {
       val powerManager =
         getSystemService(POWER_SERVICE) as PowerManager
@@ -257,8 +266,95 @@ class VoiceService : Service() {
         buildNotification("Lotus detected! I am here.")
     )
     }
-    private fun isSpeechRecognitionAvailable(): Boolean {
-        return SpeechRecognizer.isRecognitionAvailable(this)
+      private fun isSpeechRecognitionAvailable(): Boolean {
+         return SpeechRecognizer.isRecognitionAvailable(this)
+}
+      private var speechRecognizer: SpeechRecognizer? = null
+
+      private fun startVoiceCommandListening() {
+         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+         Log.e(TAG, "Speech recognition unavailable")
+         return
+    }
+
+    val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+    speechRecognizer = recognizer
+
+    recognizer.setRecognitionListener(object : RecognitionListener {
+
+        override fun onReadyForSpeech(params: Bundle?) {
+            Log.i(TAG, "Lotus is listening for command")
+        }
+
+        override fun onBeginningOfSpeech() {}
+
+        override fun onRmsChanged(rmsdB: Float) {}
+
+        override fun onBufferReceived(buffer: ByteArray?) {}
+
+        override fun onEndOfSpeech() {}
+
+        override fun onError(error: Int) {
+             Log.e(TAG, "Voice command error: $error")
+
+             recognizer.destroy()
+             speechRecognizer = null
+
+             Handler(Looper.getMainLooper()).postDelayed({
+          if (!isRecording) {
+             startWakeWordDetection()
+        }
+    }, 1000)
+        }
+
+        override fun onResults(results: Bundle?) {
+    val commands = results?.getStringArrayList(
+        SpeechRecognizer.RESULTS_RECOGNITION
+    )
+
+    val command = commands?.firstOrNull()
+        ?.lowercase(Locale.ROOT).orEmpty()
+
+    Log.i(TAG, "Voice command: $command")
+
+    val launchIntent =
+        if (command.contains("whatsapp")) {
+            packageManager.getLaunchIntentForPackage("com.whatsapp")
+        } else {
+            null
+        }
+
+    recognizer.destroy()
+    speechRecognizer = null
+
+    if (launchIntent != null) {
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(launchIntent)
+    } else {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!isRecording) {
+                startWakeWordDetection()
+            }
+        }, 1000)
+    }
+        }
+
+        override fun onPartialResults(partialResults: Bundle?) {}
+
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+    })
+
+    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        )
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+    }
+
+    recognizer.startListening(intent)
 }
     private fun buildNotification(message: String): Notification {
         val openApp = Intent(this, MainActivity::class.java).apply {
