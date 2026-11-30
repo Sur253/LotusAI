@@ -277,7 +277,22 @@ class VoiceService : Service() {
          return
     }
 
-    val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+    val recognizer = if (
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+    SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+) {
+    SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+} else {
+    Log.e(TAG, "On-device speech recognition is not available")
+
+    Handler(Looper.getMainLooper()).postDelayed({
+        if (!isRecording) {
+            startWakeWordDetection()
+        }
+    }, 1000)
+
+    return
+    }
     speechRecognizer = recognizer
 
     recognizer.setRecognitionListener(object : RecognitionListener {
@@ -395,15 +410,25 @@ class VoiceService : Service() {
     }
 
     override fun onDestroy() {
-        isRecording = false
+    isRecording = false
 
-        try {
-            audioRecord?.stop()
-        } catch (_: Exception) {}
+    try {
+        audioRecord?.stop()
+    } catch (_: Exception) {}
 
-        super.onDestroy()
+    audioRecord?.release()
+    audioRecord = null
+
+    speechRecognizer?.destroy()
+    speechRecognizer = null
+
+    tts?.stop()
+    tts?.shutdown()
+    tts = null
+    ttsReady = false
+
+    super.onDestroy()
     }
-
     override fun onBind(intent: Intent?): IBinder? {
         return null
     }
