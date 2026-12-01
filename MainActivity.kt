@@ -35,7 +35,7 @@ class MainActivity : Activity() {
     window.statusBarColor = bg
     window.navigationBarColor = bg
     buildUi()
-
+    downloadWhisperModel()
     tts = android.speech.tts.TextToSpeech(this) { status ->
         if (status == android.speech.tts.TextToSpeech.SUCCESS) {
 
@@ -55,7 +55,53 @@ class MainActivity : Activity() {
             ttsReady = false
         }
     }
-      checkVoicePermission() 
+     private fun downloadWhisperModel() {
+    val folder = java.io.File(filesDir, "whisper-tiny")
+
+    val modelFiles = listOf(
+        "tiny-encoder.int8.onnx",
+        "tiny-decoder.int8.onnx",
+        "tiny-tokens.txt"
+    )
+
+    val ready = modelFiles.all { name ->
+        val file = java.io.File(folder, name)
+        file.exists() && file.length() > 100_000
+    }
+
+    if (ready) {
+        chat.text = "Lotus offline voice model ready."
+        return
+    }
+
+    chat.visibility = View.VISIBLE
+    chat.text = "Offline voice model downloading... 0%"
+
+    WhisperModelDownloader.download(
+        context = this,
+        onProgress = { percent ->
+            chat.text = "Offline voice model downloading... $percent%"
+        },
+        onComplete = { result ->
+            result.onSuccess {
+                chat.text = "Offline voice model downloaded successfully."
+                Toast.makeText(
+                    this,
+                    "Offline voice model ready",
+                    Toast.LENGTH_LONG
+                ).show()
+            }.onFailure { error ->
+                chat.text = "Model download failed: ${error.message}"
+                Toast.makeText(
+                    this,
+                    "Download failed. Internet connection check செய்யுங்கள்.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    )
+     } 
+        checkVoicePermission() 
     }  
    private fun checkVoicePermission() {
        
