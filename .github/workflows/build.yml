@@ -34,7 +34,7 @@ jobs:
 
       - name: Copy WhisperModelDownloader
         run: |
-          cp PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperModelDownloader.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperModelDownloader.kt 
+          cp .github/workflows/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperModelDownloader.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperModelDownloader.kt
       - name: Copy LotusAccessibilityService
         run: |
           cp LotusAccessibilityService.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/LotusAccessibilityService.kt
