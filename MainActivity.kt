@@ -55,7 +55,10 @@ class MainActivity : Activity() {
             ttsReady = false
         }
     }
-     private fun downloadWhisperModel() {
+     
+        checkVoicePermission() 
+    }  
+    private fun downloadWhisperModel() {
     val folder = java.io.File(filesDir, "whisper-tiny")
 
     val modelFiles = listOf(
@@ -101,8 +104,6 @@ class MainActivity : Activity() {
         }
     )
      } 
-        checkVoicePermission() 
-    }  
    private fun checkVoicePermission() {
        
        val permissions = mutableListOf(
