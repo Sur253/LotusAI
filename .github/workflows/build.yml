@@ -30,7 +30,7 @@ jobs:
           cp VoiceService.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/VoiceService.kt
       - name: Copy WhisperOfflineRecognizer
         run: |
-          cp PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperOfflineRecognizer.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperOfflineRecognizer.kt
+          cp .github/workflows/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperOfflineRecognizer.kt lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperOfflineRecognizer.kt
 
       - name: Copy WhisperModelDownloader
         run: |
