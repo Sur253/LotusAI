@@ -47,6 +47,7 @@ class VoiceService : Service() {
     private var audioRecord: AudioRecord? = null
     private var recordingThread: Thread? = null
     private var spotter: KeywordSpotter? = null
+    private var whisperRecognizer: WhisperOfflineRecognizer? = null
     private var tts: TextToSpeech? = null
     @Volatile private var ttsReady = false
     override fun onCreate() {
