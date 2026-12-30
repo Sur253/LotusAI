@@ -20,17 +20,28 @@ jobs:
           unzip -o PersonalVideoAI-Updated.zip -d lotus-project
       - name: Copy Android Source Files
         run: |
-          DIR="lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai"
+          OLD="lotus-project/PersonalVideoAI/app/src/main/java/com/personalvideoai"
+          DIR="lotus-project/PersonalVideoAI/app/src/main/java/com/simbhu/lotus"
+
           mkdir -p "$DIR"
+
           cp MainActivity.kt "$DIR/MainActivity.kt"
           cp GeminiClient.kt "$DIR/GeminiClient.kt"
           cp VoiceService.kt "$DIR/VoiceService.kt"
           cp LotusAccessibilityService.kt "$DIR/LotusAccessibilityService.kt"
+
           cp .github/workflows/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperOfflineRecognizer.kt "$DIR/"
           cp .github/workflows/PersonalVideoAI/app/src/main/java/com/personalvideoai/WhisperModelDownloader.kt "$DIR/"
+
+          if [ -d "$OLD" ]; then
+            find "$OLD" -type f -name "*.kt" -delete
+          fi
+
           find "$DIR" -name "*.kt" -exec sed -i 's/^package com\.personalvideoai$/package com.simbhu.lotus/' {} +
-          echo "Lotus package updated"
+
+          echo "===== Lotus package updated ====="
           grep -R "^package " "$DIR"
+      
       - name: Copy Accessibility Resources
         run: |
           mkdir -p lotus-project/PersonalVideoAI/app/src/main/res/xml
