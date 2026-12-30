@@ -93,11 +93,11 @@ jobs:
         working-directory: lotus-project/PersonalVideoAI
         run: |
           sed -i 's/setTextColor(text)/setTextColor(android.graphics.Color.WHITE)/g' app/src/main/java/com/personalvideoai/MainActivity.kt
-          sed -i 's/setTextColor(this@MainActivity.text)/setTextColor(android.graphics.Color.WHITE)/g' app/src/main/java/com/personalvideoai/MainActivity.kt
+          sed -i 's/setTextColor(this@MainActivity.text)/setTextColor(android.graphics.Color.WHITE)/g' app/src/main/java/com/simbhu/lotus/MainActivity.kt
       - name: Lotus final UI layout
         working-directory: lotus-project/PersonalVideoAI
         run: |
-          FILE="app/src/main/java/com/personalvideoai/MainActivity.kt"
+          FILE="app/src/main/java/com/simbhu/lotus/MainActivity.kt
 
           sed -i 's/window.statusBarColor = .*/window.statusBarColor = bg/' "$FILE"
           sed -i 's/window.navigationBarColor = .*/window.navigationBarColor = bg/' "$FILE"
@@ -113,9 +113,9 @@ jobs:
         working-directory: lotus-project/PersonalVideoAI  
         run: |
           echo "===== GeminiClient.kt ====="
-          sed -n '1,240p' app/src/main/java/com/personalvideoai/GeminiClient.kt
+          sed -n '1,240p' app/src/main/java/com/simbhu/lotus/MainActivity.kt
           echo "===== MainActivity Gemini calls ====="
-          grep -n "GeminiClient\|sendToAi\|api_key" app/src/main/java/com/personalvideoai/MainActivity.kt || true
+          grep -n "GeminiClient\|sendToAi\|api_key" app/src/main/java/com/simbhu/lotus/MainActivity.kt || true
       - name: Fix Gemini timeout
         working-directory: lotus-project/PersonalVideoAI
         run: |
