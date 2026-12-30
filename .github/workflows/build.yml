@@ -133,19 +133,19 @@ jobs:
       - name: Add Gemini automatic retry
         working-directory: lotus-project/PersonalVideoAI
         run: |
-          FILE="app/src/main/java/com/personalvideoai/GeminiClient.kt"
+          FILE="app/src/main/java/com/simbhu/lotus/GeminiClient.kt"
 
           python3 - <<'PY'
           from pathlib import Path
 
-          p = Path("app/src/main/java/com/personalvideoai/GeminiClient.kt")
+          p = Path("app/src/main/java/com/simbhu/lotus/GeminiClient.kt")
           s = p.read_text()
 
           marker = 'private val client = OkHttpClient.Builder()'
           old = '''private val client = OkHttpClient.Builder()
           '''
 
-          if 'Add Gemini automatic retry' in s:
+          if 'addInterceptor' in s:
               print("Retry already present")
               raise SystemExit(0)
 
@@ -181,13 +181,14 @@ jobs:
 
           echo "===== Gemini automatic retry added ====="
           grep -n "addInterceptor\|attempt in 0..2\|Thread.sleep" "$FILE"
+
       - name: Use stable fallback Gemini model
         working-directory: lotus-project/PersonalVideoAI
         run: |
-          FILE="app/src/main/java/com/personalvideoai/GeminiClient.kt"
+          FILE="app/src/main/java/com/simbhu/lotus/GeminiClient.kt"
           sed -i 's/private val model = "gemini-3.8-flash"/private val model = "gemini-3.6-flash"/' "$FILE"
           echo "===== Gemini fallback model ====="
-          grep -n "private val model" "$FILE"  
+          grep -n "private val model" "$FILE"
       - name: Final UI verification
         working-directory: lotus-project/PersonalVideoAI
         run: |
